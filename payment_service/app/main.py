@@ -4,6 +4,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi import FastAPI, Request, Response
 
 from app.api.auth import router as auth 
+from app.api.tranzaction import router as transaction 
+
 from app.api.CT_DT import router_db as router_db
 from app.api.status_service import router as status_service
 from contextlib import asynccontextmanager
@@ -34,3 +36,4 @@ app.add_middleware(RequestIDMiddleware)
 app.include_router(status_service)
 app.include_router(auth)
 app.include_router(router_db)
+app.include_router(transaction)

@@ -1,3 +1,6 @@
+from decimal import Decimal
+from uuid import UUID
+from app.models.models import PaymentStatus
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
 
@@ -25,3 +28,17 @@ class UserResponse(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+class Transaction(BaseModel):
+    amount: Decimal 
+    currency: str
+    idempotency_key: str
+    description: str
+
+class TransactionResponse(Transaction):
+    id: UUID
+    user_id: int
+    status: PaymentStatus
+    created_at: datetime
+    updated_at: datetime
+

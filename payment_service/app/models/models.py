@@ -4,7 +4,7 @@ from datetime import datetime
 from enum import StrEnum
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, DateTime, Enum, Numeric, Boolean, func
+from sqlalchemy import ForeignKey, String, DateTime, Enum, Numeric, Boolean, func
 from app.core.db import Base
 
 class PaymentStatus(StrEnum):
@@ -32,6 +32,7 @@ class Payment (Base):
         default=uuid.uuid4,
         index=True
     )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"),nullable=False,)
     amount: Mapped[decimal.Decimal] = mapped_column(Numeric(precision=10, scale=2), nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False, default="RUB")  # ISO 4217
     status: Mapped[PaymentStatus] = mapped_column(Enum(PaymentStatus), nullable=False, default=PaymentStatus.PENDING)

@@ -34,7 +34,7 @@ class Token(BaseModel):
 class Transaction(BaseModel):
     to_user_id: int
     amount: Decimal 
-    currency: str
+    currency: str = "RUB"  
     idempotency_key: str
     description: str
 

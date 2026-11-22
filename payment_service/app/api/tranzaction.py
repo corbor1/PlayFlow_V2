@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, status, Request, Depends
 from sqlalchemy import select
 from app.models.models import Payment, PaymentStatus, User
 from app.api.auth import get_current_user
+from app.integrations.balnce_operation import buy_operation, refill_operation
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.schemas.schemas import Transaction, TransactionResponse
 from sqlalchemy.exc import IntegrityError
@@ -24,9 +25,22 @@ async def transaction_create(
         amount = transaction.amount,
         currency = transaction.currency,
         idempotency_key = transaction.idempotency_key,
-        description = transaction.description
+        description = transaction.description,
+        to_user_id = transaction.to_user_id
     )
-   
+
+    temp_status = await buy_operation(get_user, payment.amount, db)
+    if temp_status == PaymentStatus.FAILED:
+        payment.status = temp_status
+
+    else:
+        temp = await refill_operation(payment.to_user_id, payment.amount, db)
+        if temp == PaymentStatus.FAILED:
+            payment.status = temp
+        else:
+            payment.status = temp
+
+
     db.add(payment)
     try:
         await db.commit()
@@ -53,3 +67,4 @@ async def user_all_transaction(
     result = await db.execute(stmt)
     transactions = result.scalars().all()
     return transactions
+

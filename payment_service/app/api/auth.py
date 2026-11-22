@@ -12,7 +12,6 @@ import jwt
 from sqlalchemy.exc import IntegrityError
 from jose import JWTError, jwt
 
-
 router = APIRouter()
 
 async def get_current_user(
@@ -42,6 +41,7 @@ async def get_current_user(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="User inactive",
                 )
+        print (user)
         print("payload:", payload)                 # посмотрим весь словарь
         print('payload.get("sub"):', payload.get("sub"))  # увидим, что вернёт .get
         return user
@@ -127,9 +127,6 @@ async def register_user(
         log.error("registration_unexpected_error", exc_info=True)
         raise HTTPException(status_code=500, detail="Internal server error")
     
-
-    
-
 # Эндпоинт для аутентификации (получения токена)
 @router.post("/auth/token", response_model=Token)
 async def login(

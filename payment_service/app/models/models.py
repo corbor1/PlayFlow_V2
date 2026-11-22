@@ -12,6 +12,8 @@ class PaymentStatus(StrEnum):
     PAID = "paid"
     FAILED = "failed"
     REFUNDED = "refunded"
+    BALANCE_OK = "balance_ok" 
+
 
 class User(Base):
     __tablename__ = "users"
@@ -19,11 +21,11 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(unique=True, nullable=False)
-    balance: Mapped[Numeric] = mapped_column(
-        Numeric(precision=19, scale=2),
-        default=Numeric("0"),
+    balance: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(precision=19, scale=2),      # тип колонки — ок
+        default=decimal.Decimal("0.00"),     # значение — теперь Decimal ✅
         nullable=False,
-    )
+)
     password_hash: Mapped[str] = mapped_column(nullable=False)
     is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())

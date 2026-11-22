@@ -12,6 +12,7 @@ class UserCreate(BaseModel):
 class UserCreateResponse(BaseModel):
     id: int
     username: str
+    balance: Decimal
     email: str
     is_active: bool
     created_at: datetime
@@ -19,6 +20,7 @@ class UserCreateResponse(BaseModel):
 class UserResponse(BaseModel):
     id: int
     username: str
+    balance: Decimal
     email: str
     is_active: bool
     created_at: datetime
@@ -30,6 +32,7 @@ class Token(BaseModel):
     token_type: str
 
 class Transaction(BaseModel):
+    to_user_id: int
     amount: Decimal 
     currency: str
     idempotency_key: str

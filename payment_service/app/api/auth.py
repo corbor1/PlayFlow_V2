@@ -7,16 +7,17 @@ from app.models.models import User
 from app.integrations.OAuth2 import oauth2_scheme, create_access_token, verify_password
 from ..secret_key import SECRET_KEY, ALGORITHM
 import bcrypt
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from passlib.context import CryptContext
+from fastapi.security import  OAuth2PasswordRequestForm
 import jwt
 from sqlalchemy.exc import IntegrityError
 from jose import JWTError, jwt
-from datetime import datetime, timedelta, timezone
+
 
 router = APIRouter()
 
-async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)) -> User:
+async def get_current_user(
+        token: str = Depends(oauth2_scheme),
+        db: AsyncSession = Depends(get_db)) -> User:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username: str | None = payload.get("sub")
@@ -41,7 +42,8 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="User inactive",
                 )
-
+        print("payload:", payload)                 # посмотрим весь словарь
+        print('payload.get("sub"):', payload.get("sub"))  # увидим, что вернёт .get
         return user
     
     except JWTError:
@@ -77,8 +79,7 @@ async def register_user(
     new_user = User(
         username=user_data.username,
         email=user_data.email,
-        password_hash=password_hash_str,
-        # created_at/updated_at лучше через server_default в модели
+        password_hash=password_hash_str
     )
     result = await db.execute(select(User).where(
         (User.username == user_data.username) | (User.email == user_data.email)

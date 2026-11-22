@@ -19,6 +19,11 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     email: Mapped[str] = mapped_column(unique=True, nullable=False)
+    balance: Mapped[Numeric] = mapped_column(
+        Numeric(precision=19, scale=2),
+        default=Numeric("0"),
+        nullable=False,
+    )
     password_hash: Mapped[str] = mapped_column(nullable=False)
     is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
@@ -32,7 +37,8 @@ class Payment (Base):
         default=uuid.uuid4,
         index=True
     )
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"),nullable=False,)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"),nullable=False,)# (ForeignKey("users.id") идет привязка из таблицы users к столбцу id
+    to_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"),nullable=False,)
     amount: Mapped[decimal.Decimal] = mapped_column(Numeric(precision=10, scale=2), nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False, default="RUB")  # ISO 4217
     status: Mapped[PaymentStatus] = mapped_column(Enum(PaymentStatus), nullable=False, default=PaymentStatus.PENDING)

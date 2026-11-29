@@ -45,3 +45,4 @@ class TransactionResponse(Transaction):
     created_at: datetime
     updated_at: datetime
 
+# class TransactionStatus (Transaction):

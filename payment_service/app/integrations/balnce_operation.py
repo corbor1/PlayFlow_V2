@@ -1,7 +1,7 @@
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from app.models.models import PaymentStatus
-from app.models.models import User
+from app.models.models import User, Payment
 
 
 async def buy_operation(current_user, summ, db):
@@ -19,8 +19,7 @@ async def buy_operation(current_user, summ, db):
         return PaymentStatus.FAILED
     else:
         transactions.balance -= summ
-        await db.commit()
-        await db.refresh(transactions)
+        await db.flush()
         return PaymentStatus.BALANCE_OK
         
 async def refill_operation(refill_user, summ, db):
@@ -31,6 +30,12 @@ async def refill_operation(refill_user, summ, db):
         return PaymentStatus.FAILED
     else:
         transactions.balance += summ
-        await db.commit()
-        await db.refresh(transactions)
-        return PaymentStatus.PAID       
+        
+        await db.flush()
+        return PaymentStatus.PAID      
+
+async def get_transaction(idempotency_key, db):
+    stmt = select(Payment).where(Payment.idempotency_key == idempotency_key)
+    result = await db.execute(stmt)
+    transactions = result.scalar_one_or_none()
+    return transactions

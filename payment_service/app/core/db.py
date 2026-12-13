@@ -2,7 +2,7 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 
-DATABASE_URL = "postgresql+asyncpg://postgres:mysecretpassword@localhost:54322/payflow_db"
+DATABASE_URL = "postgresql+asyncpg://postgres:mysecretpassword@postgres:5432/payflow_db"
 
 # Создаём асинхронный движок (один на всё приложение)
 engine = create_async_engine(

@@ -64,17 +64,18 @@ async def transaction_create(
 )
 async def user_all_transaction(
     get_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_db)
     ):
     stmt = select(Payment).where(Payment.user_id == get_user.id)
     result = await db.execute(stmt)
+    print (stmt)
     transactions = result.scalars().all()
     return transactions
 
 @router.post("/transaction_terminal",
     response_model=Transaction,
     status_code=status.HTTP_201_CREATED,
-    summary=" Пополнение транзакции терминала"
+    summary="Пополнение транзакции терминала"
 )
 async def transaction_terminal(user:Transaction, db: AsyncSession = Depends(get_db),):
     temp = await refill_operation(user.to_user_id, user.amount, db)

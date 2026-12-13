@@ -19,6 +19,7 @@ async def get_current_user(
         db: AsyncSession = Depends(get_db)) -> User:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        print (payload)
         username: str | None = payload.get("sub")
         
         if username is None:
@@ -41,9 +42,6 @@ async def get_current_user(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="User inactive",
                 )
-        print (user)
-        print("payload:", payload)                 # посмотрим весь словарь
-        print('payload.get("sub"):', payload.get("sub"))  # увидим, что вернёт .get
         return user
     
     except JWTError:

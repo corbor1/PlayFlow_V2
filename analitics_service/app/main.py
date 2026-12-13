@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+import httpx
 from app.api.provider import router as provider
 
 @asynccontextmanager

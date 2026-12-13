@@ -23,3 +23,4 @@ def configure_structlog():
     )
 
 configure_structlog()
+logger = structlog.get_logger()
